@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useRouter } from 'next/navigation';
-import { offlineDb, isSupabaseConfigured, supabase } from '@/lib/db';
+import { offlineDb, isSupabaseConfigured, supabase, logOfflineAudit } from '@/lib/db';
 import {
   Settings, Users, CreditCard, Sparkles, Building, Phone, Mail, MapPin,
   FileText, Languages, RefreshCw, LogOut, ExternalLink, AlertCircle, Clock, Check
