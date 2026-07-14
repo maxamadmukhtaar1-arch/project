@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { offlineDb, isSupabaseConfigured, supabase, logOfflineAudit } from '@/lib/db';
 import {
   Settings, Users, CreditCard, Sparkles, Building, Phone, Mail, MapPin,
-  FileText, Languages, RefreshCw, LogOut, ExternalLink, AlertCircle, Clock, Check
+  FileText, Languages, RefreshCw, LogOut, ExternalLink, AlertCircle, Clock, Check, Plus
 } from 'lucide-react';
 
 export default function OwnerDashboard() {
