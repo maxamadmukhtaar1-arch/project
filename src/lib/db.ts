@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Detect Supabase environment variables
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
 
-export const isSupabaseConfigured = supabaseUrl && supabaseAnonKey;
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 // Real Supabase Client
 export const supabase = isSupabaseConfigured

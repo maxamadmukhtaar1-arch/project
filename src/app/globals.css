@@ -1,54 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* Smooth scrolling */
+    scroll-behavior: smooth;
+  }
   body {
-    @apply bg-slate-900 text-slate-100 min-h-screen font-sans transition-colors duration-300;
+    @apply bg-slate-900 text-slate-100 min-h-screen transition-colors duration-300;
+    /* Prevent iOS tap highlight flash */
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent iOS font size inflation */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Better text rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  /* Prevent iOS zoom on input focus */
+  input, textarea, select {
+    font-size: 16px !important;
   }
 }
 
-/* Custom Scrollbar for dashboards */
+/* ─────────────────────────────────────────────
+   Custom Scrollbar (Desktop)
+───────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   @apply bg-slate-800;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-700 rounded;
+  @apply bg-slate-700 rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-600;
+  @apply bg-slate-500;
 }
 
-/* Glassmorphism Classes */
+/* ─────────────────────────────────────────────
+   Glassmorphism Panel System
+───────────────────────────────────────────── */
 .glass-panel {
   @apply bg-slate-800/40 backdrop-blur-md border border-slate-700/50 shadow-xl rounded-2xl;
 }
 
 .glass-panel-interactive {
-  @apply bg-slate-800/40 backdrop-blur-md border border-slate-700/50 shadow-xl rounded-2xl transition-all duration-300 hover:border-brand-500/50 hover:shadow-brand-500/5 hover:-translate-y-0.5;
+  @apply bg-slate-800/40 backdrop-blur-md border border-slate-700/50 shadow-xl rounded-2xl transition-all duration-200 hover:border-brand-500/50 hover:shadow-brand-500/5 hover:-translate-y-0.5 cursor-pointer;
 }
 
+/* ─────────────────────────────────────────────
+   Form Inputs
+───────────────────────────────────────────── */
 .glass-input {
-  @apply bg-slate-900/60 border border-slate-700/80 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all duration-200;
+  @apply bg-slate-900/60 border border-slate-700/80 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all duration-200 w-full;
 }
 
+/* ─────────────────────────────────────────────
+   Button System (all buttons min 44px touch)
+───────────────────────────────────────────── */
 .glass-btn {
-  @apply px-4 py-2.5 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white font-medium rounded-xl transition-all duration-200 shadow-lg shadow-brand-600/10 flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply px-5 py-3 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-brand-600/10 flex items-center justify-center gap-2 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  min-height: 44px;
+  touch-action: manipulation;
 }
 
 .glass-btn-secondary {
-  @apply px-4 py-2.5 bg-slate-800/80 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 font-medium rounded-xl transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98];
+  @apply px-4 py-2.5 bg-slate-800/80 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.97] select-none;
+  min-height: 44px;
+  touch-action: manipulation;
 }
 
 .glass-btn-danger {
-  @apply px-4 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-medium rounded-xl transition-all duration-200 shadow-lg shadow-red-600/10 flex items-center justify-center gap-2 active:scale-[0.98];
+  @apply px-4 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-red-600/10 flex items-center justify-center gap-2 active:scale-[0.97] select-none;
+  min-height: 44px;
+  touch-action: manipulation;
 }
 
-/* Printable layout styling */
+.glass-btn-success {
+  @apply px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-emerald-600/10 flex items-center justify-center gap-2 active:scale-[0.97] select-none;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* ─────────────────────────────────────────────
+   Mobile Navigation Overlay
+───────────────────────────────────────────── */
+.mobile-nav-overlay {
+  @apply fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col;
+}
+
+/* ─────────────────────────────────────────────
+   Responsive Table Wrapper
+───────────────────────────────────────────── */
+.table-scroll {
+  @apply w-full overflow-x-auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll table {
+  @apply min-w-[540px] w-full;
+}
+
+/* ─────────────────────────────────────────────
+   Mobile Card Stack (replaces table on phones)
+───────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .mobile-card-stack tbody tr {
+    @apply block mb-3 p-4 rounded-xl bg-slate-900/60 border border-slate-800;
+  }
+  .mobile-card-stack tbody td {
+    @apply flex items-center justify-between py-1.5 text-sm border-b border-slate-800/40 last:border-0;
+  }
+  .mobile-card-stack tbody td::before {
+    content: attr(data-label);
+    @apply text-slate-500 text-xs font-bold uppercase tracking-wide mr-2 shrink-0;
+  }
+  .mobile-card-stack thead {
+    @apply hidden;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Mobile Stat Cards – 2-column grid on mobile
+───────────────────────────────────────────── */
+.stats-grid {
+  @apply grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4;
+}
+
+/* ─────────────────────────────────────────────
+   Mobile Action Bar (sticky bottom)
+───────────────────────────────────────────── */
+.mobile-action-bar {
+  @apply fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-3 flex gap-3 md:hidden;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+/* ─────────────────────────────────────────────
+   Safe Area Insets (notched phones)
+───────────────────────────────────────────── */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ─────────────────────────────────────────────
+   Animations
+───────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out both;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out both;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3); }
+  50%       { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); }
+}
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────
+   Print Styles
+───────────────────────────────────────────── */
 @media print {
   body {
     background: white !important;

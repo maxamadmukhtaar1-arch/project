@@ -38,7 +38,6 @@ export const translations: Translations = {
   login_subtitle: { en: 'Sign in to access your business panel', so: 'Geli iimaylkaaga si aad u hesho dashboardkaaga', ar: 'سجل الدخول للوصول إلى لوحة التحكم الخاصة بك' },
   login_btn: { en: 'Sign In', so: 'Gali', ar: 'تسجيل الدخول' },
   invalid_credentials: { en: 'Invalid email or password', so: 'Iimayl ama eray-sir ah oo khaldan', ar: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' },
-  demo_users_helper: { en: 'Evaluate using pre-seeded accounts:', so: 'Ku qiimee adoo isticmaalaya xisaabaadka diyaarka ah:', ar: 'تقييم الحسابات المعدة مسبقاً:' },
   role_super_admin: { en: 'Super Admin', so: 'Maamulaha Guud', ar: 'المدير العام' },
   role_owner: { en: 'Business Owner', so: 'Mulkiilaha Ganacsiga', ar: 'مالك العمل' },
   role_shop_staff: { en: 'Shop Cashier', so: 'Kashiyerka Dukaanka', ar: 'كاشير المحل' },
@@ -156,6 +155,27 @@ export const translations: Translations = {
   lang_so: { en: 'Somali', so: 'Soomaali', ar: 'Soomaali' },
   lang_ar: { en: 'Arabic', so: 'Arabic', ar: 'العربية' },
   select_language: { en: 'System Language', so: 'Luuqadda Nidaamka', ar: 'لغة النظام' },
+
+  // Help & Support & Home Dashboard Translations
+  help_support: { en: 'Help & Support Center', so: 'Xarunta Taageerada & Caawinta', ar: 'مركز الدعم والمساعدة' },
+  send_complaint: { en: 'Send Complaint', so: 'Gudbi Cabasho', ar: 'إرسال شكوى' },
+  send_suggestion: { en: 'Send Suggestion', so: 'Gudbi Talo', ar: 'إرسال اقتراح' },
+  send_feedback: { en: 'Send Feedback', so: 'Gudbi Arti-bixin', ar: 'إرسال ملاحظات' },
+  report_problem: { en: 'Report Problem', so: 'Warbixin Dhibaatada', ar: 'الإبلاغ عن مشكلة' },
+  immediate_assistance: { en: 'Need Immediate Assistance?', so: 'Ma U Baahan Tahay Caawimo Degdeg Ah?', ar: 'هل تحتاج إلى مساعدة فورية؟' },
+  call_support: { en: 'Call: 0634651940', so: 'Wac: 0634651940', ar: 'اتصل: 0634651940' },
+  email_support: { en: 'Email: nidaambusinesssystem@gmail.com', so: 'Iimayl: nidaambusinesssystem@gmail.com', ar: 'البريد: nidaambusinesssystem@gmail.com' },
+  contact_support: { en: 'Contact Support', so: 'La Xiriir Taageerada', ar: 'تواصل مع الدعم' },
+  payment_number_heading: { en: 'Send Subscription Payment To', so: 'U Dir Lacagta Diiwaangelinta', ar: 'إرسال مبلغ الاشتراك إلى' },
+  home_dashboard: { en: 'Home Dashboard', so: 'Dabaysha Hore (Home)', ar: 'الرئيسية' },
+  today_sales: { en: "Today's Sales", so: 'Iibka Maanta', ar: 'مبيعات اليوم' },
+  today_customers: { en: "Today's Customers", so: 'Macaamiisha Maanta', ar: 'عملاء اليوم' },
+  total_revenue: { en: 'Held Funds', so: 'Lacagta Hadda Gacanta Ku Jirta', ar: 'الأموال المحتجزة' },
+  pending_payments: { en: 'Pending Payments', so: 'Lacagaha Sugaya', ar: 'المبالغ المعلقة' },
+  recent_activities: { en: 'Recent Activities', so: 'Hawlihii Ugu Dambeeyay', ar: 'الأنشطة الأخيرة' },
+  quick_actions: { en: 'Quick Action Buttons', so: 'Tallaabooyinka Degdegga Ah', ar: 'الإجراءات السريعة' },
+  reset_password: { en: 'Reset Password', so: 'Erayga-Sirta Cusboonaysii', ar: 'إعادة ضبط كلمة المرور' },
+  my_assigned_jobs: { en: 'My Assigned Customers', so: 'Macaamiisha la Igu Qoondeeyay', ar: 'مهامي وعملائي المخصصين' },
 };
 
 interface LanguageContextProps {
@@ -193,10 +213,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const formatCurrency = (amount: number) => {
     // Basic currency formatting
+    const safeAmount = isNaN(amount) ? 0 : amount;
     return new Intl.NumberFormat(language === 'ar' ? 'ar-SA' : 'en-US', {
       style: 'currency',
       currency: 'USD',
-    }).format(amount);
+    }).format(safeAmount);
   };
 
   return (

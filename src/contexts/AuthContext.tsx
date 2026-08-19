@@ -39,7 +39,7 @@ interface AuthContextProps {
   user: UserProfile | null;
   tenant: TenantInfo | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   refreshSession: () => Promise<void>;
   createAuditLog: (action: string, details: any) => Promise<void>;
@@ -53,40 +53,175 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tenant, setTenant] = useState<TenantInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Initialize and seed database if offline mode is running
+  // Initialize session and auth listener
   useEffect(() => {
     if (!isSupabaseConfigured) {
       seedOfflineDatabase();
     }
     checkSession();
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          if (session?.user) {
+            checkSession();
+          }
+        } else if (event === 'SIGNED_OUT') {
+          setUser(null);
+          setTenant(null);
+          setLoading(false);
+        }
+      });
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
   }, []);
 
   const checkSession = async () => {
     setLoading(true);
     try {
       if (isSupabaseConfigured && supabase) {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session }, error: sessionErr } = await supabase.auth.getSession();
+        if (sessionErr) {
+          console.error('Supabase getSession error:', sessionErr);
+        }
+
         if (session && session.user) {
-          // Fetch profile
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single();
+          const userId = session.user.id;
+          const userEmail = (session.user.email || '').toLowerCase().trim();
+          const isSuperAdminEmail = userEmail === 'admin@gmail.com';
 
-          if (profileData) {
-            setUser(profileData as UserProfile);
+          // 1. Try finding profile by auth UUID
+          let profileData: any = null;
+          try {
+            const { data: byId, error: byIdErr } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', userId)
+              .maybeSingle();
 
-            // Fetch tenant
-            if (profileData.tenant_id) {
-              const { data: tenantData } = await supabase
-                .from('tenants')
+            if (byIdErr) {
+              console.error('Error fetching profile by ID:', byIdErr);
+            }
+            profileData = byId;
+          } catch (e) {
+            console.error('Exception fetching profile by ID:', e);
+          }
+
+          // 2. If not found by UUID, try finding profile by email
+          if (!profileData && userEmail) {
+            try {
+              const { data: byEmail, error: byEmailErr } = await supabase
+                .from('profiles')
                 .select('*')
-                .eq('id', profileData.tenant_id)
-                .single();
-              setTenant(tenantData as TenantInfo);
+                .ilike('email', userEmail)
+                .maybeSingle();
+
+              if (byEmailErr) {
+                console.error('Error fetching profile by email:', byEmailErr);
+              }
+
+              if (byEmail) {
+                // Link profile ID to Supabase auth UUID
+                const { data: updated, error: updateErr } = await supabase
+                  .from('profiles')
+                  .update({ id: userId })
+                  .eq('id', byEmail.id)
+                  .select('*')
+                  .maybeSingle();
+
+                if (updateErr) {
+                  console.error('Error updating profile ID:', updateErr);
+                }
+
+                profileData = updated || { ...byEmail, id: userId };
+              }
+            } catch (e) {
+              console.error('Exception linking profile by email:', e);
             }
           }
+
+          // 3. If profile still not found, create/upsert profile
+          if (!profileData && userEmail) {
+            const newProfileObj = {
+              id: userId,
+              tenant_id: null,
+              email: userEmail,
+              role: isSuperAdminEmail ? ('super_admin' as const) : ('owner' as const),
+              name: isSuperAdminEmail ? 'Nidaam Admin' : (session.user.user_metadata?.name || userEmail.split('@')[0]),
+              created_at: new Date().toISOString()
+            };
+
+            try {
+              const { data: inserted, error: insertErr } = await supabase
+                .from('profiles')
+                .upsert(newProfileObj)
+                .select('*')
+                .maybeSingle();
+
+              if (inserted && !insertErr) {
+                profileData = inserted;
+              } else {
+                if (insertErr) console.error('Error upserting profile:', insertErr);
+                profileData = newProfileObj;
+              }
+            } catch (e) {
+              console.error('Exception creating profile for session:', e);
+              profileData = newProfileObj;
+            }
+          }
+
+          // 4. Deterministic fallback for admin@gmail.com (super_admin)
+          if (!profileData && isSuperAdminEmail) {
+            profileData = {
+              id: userId,
+              tenant_id: null,
+              email: 'admin@gmail.com',
+              role: 'super_admin',
+              name: 'Nidaam Admin',
+              created_at: new Date().toISOString()
+            };
+          }
+
+          if (profileData) {
+            // Ensure admin@gmail.com is ALWAYS super_admin with null tenant_id allowed
+            if (isSuperAdminEmail) {
+              profileData.role = 'super_admin';
+            }
+
+            setUser(profileData as UserProfile);
+
+            // Fetch tenant ONLY if profile has tenant_id (super_admin has tenant_id = null which is expected)
+            if (profileData.tenant_id) {
+              try {
+                const { data: tenantData, error: tenantErr } = await supabase
+                  .from('tenants')
+                  .select('*')
+                  .eq('id', profileData.tenant_id)
+                  .maybeSingle();
+
+                if (tenantErr) console.error('Error fetching tenant:', tenantErr);
+
+                if (tenantData) {
+                  setTenant(tenantData as TenantInfo);
+                } else {
+                  setTenant(null);
+                }
+              } catch (e) {
+                console.error('Exception fetching tenant:', e);
+                setTenant(null);
+              }
+            } else {
+              setTenant(null);
+            }
+          } else {
+            setUser(null);
+            setTenant(null);
+          }
+        } else {
+          setUser(null);
+          setTenant(null);
         }
       } else {
         // Offline Session Check from localStorage
@@ -109,20 +244,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     setLoading(true);
+    const cleanEmail = email.trim().toLowerCase();
     try {
       if (isSupabaseConfigured && supabase) {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password: password,
+        });
+
+        if (error) {
+          console.error('Supabase signIn error:', error);
+          return { success: false, error: error.message };
+        }
+
         if (data.user) {
           await checkSession();
-          return true;
+          return { success: true };
         }
       } else {
         // Offline Authentication Simulation
         const profiles = offlineDb.select('profiles') as any[];
-        const match = profiles.find((p) => p.email.toLowerCase() === email.toLowerCase() && p.password === password);
+        const match = profiles.find((p) => p.email.toLowerCase() === cleanEmail && p.password === password);
         if (match) {
           localStorage.setItem('nidaam_session_user_id', match.id);
           setUser({
@@ -142,35 +286,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setTenant(null);
           }
 
-          logOfflineAudit(match.tenant_id, match.id, 'USER_LOGIN', { email });
-          return true;
+          logOfflineAudit(match.tenant_id, match.id, 'USER_LOGIN', { email: cleanEmail });
+          return { success: true };
         }
       }
-      return false;
-    } catch (e) {
+      return { success: false, error: 'Invalid email or password' };
+    } catch (e: any) {
       console.error('Login error:', e);
-      return false;
+      return { success: false, error: e?.message || 'Login failed' };
     } finally {
       setLoading(false);
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     setLoading(true);
-    if (isSupabaseConfigured && supabase) {
-      supabase.auth.signOut().then(() => {
-        setUser(null);
-        setTenant(null);
-        setLoading(false);
-      });
-    } else {
+    try {
       if (user) {
         logOfflineAudit(user.tenant_id, user.id, 'USER_LOGOUT', { email: user.email });
       }
+    } catch (e) {
+      console.error('Logout audit error:', e);
+    }
+
+    if (typeof window !== 'undefined') {
       localStorage.removeItem('nidaam_session_user_id');
-      setUser(null);
-      setTenant(null);
-      setLoading(false);
+      sessionStorage.clear();
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        console.error('Supabase signOut error:', e);
+      }
+    }
+
+    setUser(null);
+    setTenant(null);
+    setLoading(false);
+
+    if (typeof window !== 'undefined') {
+      window.location.href = '/';
     }
   };
 

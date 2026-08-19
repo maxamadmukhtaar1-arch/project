@@ -1,13 +1,35 @@
-/** @type {import('next').Next.jsConfig} */
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Ensure build succeeds on Vercel even if there are warnings
+
+  // ESLint: ignore during builds (handled separately)
   eslint: {
     ignoreDuringBuilds: true,
   },
-  typescript: {
-    ignoreBuildErrors: false, // Keep type checking active for safety, but we have resolved all errors
-  }
-}
 
-module.exports = nextConfig
+  // TypeScript: keep type checking active
+  typescript: {
+    ignoreBuildErrors: false,
+  },
+
+  // Security & performance headers (also in vercel.json for edge)
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-XSS-Protection', value: '1; mode=block' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
+        source: '/manifest.json',
+        headers: [{ key: 'Content-Type', value: 'application/manifest+json' }],
+      },
+    ];
+  },
+};
+
+module.exports = nextConfig;

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "nidaam": "next dev -H nidaam -p 80",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
